@@ -1,0 +1,9 @@
+# One Suno song URL per line. Lines starting with # are ignored.
+# Run: python3 make_video.py --sync-music
+# Files land in ./music/ named <uuid>.mp3 and are skipped on re-runs.
+
+https://suno.com/song/15a6fb2a-c642-436b-8122-0336295b4a8d
+https://suno.com/song/8b562a20-baad-4a73-8c3d-df351619ecb9
+https://suno.com/song/cf9201d8-e329-40f0-88b8-de9d8bc50940
+https://suno.com/song/3f939763-a3ba-4cc8-b4f3-b1d3766e2fe8
+https://suno.com/song/b5b6249a-61be-4727-9f4b-1a85143cb846

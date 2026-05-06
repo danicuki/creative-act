@@ -1,0 +1,39 @@
+# ── Credentials & OAuth tokens ──────────────────────────────────────────────
+client_secret.json
+.youtube_token.json
+
+# ── Generated / downloaded audio (music_urls.txt tracks sources) ─────────────
+music/*.mp3
+
+# ── Source recordings (private) ──────────────────────────────────────────────
+*.flac
+
+# ── Pipeline outputs ─────────────────────────────────────────────────────────
+*.mp4
+*.srt
+*.thumbnail.jpg
+*.published.json
+
+# ── Transcripts (auto-generated, may contain personal content) ───────────────
+*.txt
+!footer.txt
+!music_urls.txt
+
+# ── Content archive ──────────────────────────────────────────────────────────
+Created/
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ── macOS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+
+# ── Editors ──────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
