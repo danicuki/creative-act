@@ -1,6 +1,8 @@
-# O Ato Criativo — Um modo de ser
+# The Creative Act
 
 Automated pipeline that turns a narration recording into a published YouTube video — from a single command.
+
+This project was initially created to help me with [this playlist](https://www.youtube.com/watch?v=beCGlQ56III&list=PLjGN96vX3BTJ4LmDWbYKPAuU7sSEJR_0k). 
 
 ```
 python3 publish.py my-reflection.flac
