@@ -86,6 +86,28 @@ def render_slide(text: str, out_path: Path):
     img.save(out_path, "PNG")
 
 
+def read_srt(srt_path: Path):
+    """Parse a .srt file back into [(start, end, text), ...] segments."""
+    import re as _re
+    text = srt_path.read_text(encoding="utf-8")
+    blocks = _re.split(r"\n\n+", text.strip())
+    out = []
+    for block in blocks:
+        lines = block.strip().splitlines()
+        if len(lines) < 3:
+            continue
+        def _ts(s):
+            h, m, rest = s.split(":")
+            sec, ms = rest.replace(",", ".").split(".")
+            return int(h) * 3600 + int(m) * 60 + int(sec) + int(ms) / 1000
+        times = lines[1].split(" --> ")
+        start, end = _ts(times[0].strip()), _ts(times[1].strip())
+        body = " ".join(lines[2:]).strip()
+        if body:
+            out.append((start, end, body))
+    return out
+
+
 def write_transcripts(segments, audio_path: Path):
     txt_path = audio_path.with_suffix(".txt")
     srt_path = audio_path.with_suffix(".srt")
@@ -130,16 +152,20 @@ def make_video(
     voice_target_lufs: float = -16.0,
     no_voice_normalize: bool = False,
     keep_temp: bool = False,
+    segments=None,
+    duration: Optional[float] = None,
 ) -> Path:
     if not audio.exists():
         sys.exit(f"audio not found: {audio}")
     out_path = output or audio.with_suffix(".mp4")
 
-    segments, duration = transcribe(audio, model, language)
-    if not segments:
-        sys.exit("no speech segments detected")
-
-    write_transcripts(segments, audio)
+    if segments is None:
+        segments, duration = transcribe(audio, model, language)
+        if not segments:
+            sys.exit("no speech segments detected")
+        write_transcripts(segments, audio)
+    elif duration is None:
+        duration = segments[-1][1]  # fall back to last segment end time
 
     work_dir = Path(tempfile.mkdtemp(prefix="slides_"))
     print(f"rendering {len(segments)} slides into {work_dir}", flush=True)

@@ -23,17 +23,20 @@ DEFAULT_LANGUAGE = "pt"
 DEFAULT_WHISPER_MODEL = "small"
 
 
-def step_transcribe(audio: Path, model: str, language: str, force: bool) -> Path:
+def step_transcribe(audio: Path, model: str, language: str, force: bool):
+    srt_path = audio.with_suffix(".srt")
     txt_path = audio.with_suffix(".txt")
-    if txt_path.exists() and not force:
-        print(f"[1/5] transcribe: skip (exists: {txt_path.name})")
-        return txt_path
+    if srt_path.exists() and not force:
+        print(f"[1/5] transcribe: skip (exists: {srt_path.name})")
+        segments = make_video.read_srt(srt_path)
+        duration = segments[-1][1] if segments else 0.0
+        return txt_path, segments, duration
     print(f"[1/5] transcribe: {audio.name}")
-    segments, _duration = make_video.transcribe(audio, model, language)
+    segments, duration = make_video.transcribe(audio, model, language)
     if not segments:
         sys.exit("no speech segments detected")
     make_video.write_transcripts(segments, audio)
-    return txt_path
+    return txt_path, segments, duration
 
 
 def step_music(audio: Path, force: bool) -> Path:
@@ -56,7 +59,8 @@ def step_thumbnail(audio: Path, force: bool) -> Path:
     return make_thumbnail.make_thumbnail(input=audio, output=out)
 
 
-def step_video(audio: Path, music: Path, model: str, language: str, force: bool) -> Path:
+def step_video(audio: Path, music: Path, model: str, language: str, force: bool,
+               segments=None, duration: float = None) -> Path:
     out = audio.with_suffix(".mp4")
     if out.exists() and not force:
         print(f"[4/5] video: skip (exists: {out.name})")
@@ -68,6 +72,8 @@ def step_video(audio: Path, music: Path, model: str, language: str, force: bool)
         model=model,
         language=language,
         with_music=music,
+        segments=segments,
+        duration=duration,
     )
 
 
@@ -105,10 +111,11 @@ def main():
     force = set(args.force)
     f_all = "all" in force
 
-    step_transcribe(args.audio, args.model, args.language, f_all or "transcribe" in force)
+    _txt, segments, duration = step_transcribe(args.audio, args.model, args.language, f_all or "transcribe" in force)
     music = step_music(args.audio, f_all or "music" in force)
     thumbnail = step_thumbnail(args.audio, f_all or "thumbnail" in force)
-    mp4 = step_video(args.audio, music, args.model, args.language, f_all or "video" in force)
+    mp4 = step_video(args.audio, music, args.model, args.language, f_all or "video" in force,
+                     segments=segments, duration=duration)
 
     if args.dry_run:
         print("dry-run: stopping before upload")
